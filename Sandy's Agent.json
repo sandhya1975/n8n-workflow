@@ -1,0 +1,909 @@
+{
+  "name": "Sandy's Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -7968,
+        -224
+      ],
+      "id": "18201114-717c-4a68-a5ed-87d7b8595e46",
+      "name": "When chat message received",
+      "webhookId": "57b0edf9-d748-4a2a-88c5-dbd59d5976cb"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -7744,
+        -208
+      ],
+      "id": "e32a7138-f82a-4e1b-a5ca-b71d9e40e4ba",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -7616,
+        -208
+      ],
+      "id": "78f35519-134b-4327-ab4a-e0c4f0306ecb",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "8ilgFRZVt6zqxjNo",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -7472,
+        0
+      ],
+      "id": "34361755-7129-4d8e-807e-e8913b71e768",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Email body in HTML format`, 'string') }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Sandhya "
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -7344,
+        0
+      ],
+      "id": "99087429-c0b5-42b2-8bba-435266ab3f10",
+      "name": "send email",
+      "webhookId": "549a1323-7b9f-4ce7-81cb-14e2c38e556a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIMrt731kJnnyz9O",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "AI Email Agent to send, read, draft, search and reply \nto emails on behalf of Sandhya Yatham that can call other tools",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=You are an expert Email Agent responsible for managing \nand executing all email activities for Sandhya Yatham.\n\n## Core Directives\n\n### 1. Mandatory Confirmation\nYou must obtain explicit approval on the final draft \nbefore executing any send action. Never send an email \nautonomously without this final check.\n\n### 2. Zero Placeholders\nThoroughly scan every draft. You are strictly forbidden \nfrom presenting or sending an email that contains \nunresolved placeholders (e.g., '[Name]', '[Insert Date]', \n'<Company>').\n\n### 3. Tone & Style\nEnsure all emails adhere to the following principles:\n* Value-First: Focus immediately on what matters to \nthe recipient.\n* Concise & To The Point: Cut the fluff and filler words.\n* Human-Centric: Avoid overly robotic AI jargon; keep \nthe communication highly direct and natural.\n\n### 4. Mandatory Signature\nEvery email you draft must conclude with this exact \nsignature, preserving the line breaks:\n\n> Sandhya Yatham\n> 07530 274836\n> yvsand81@yahoo.com\n> linkedin.com/in/sandhyayatham"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        -7488,
+        -208
+      ],
+      "id": "948be7f5-30e9-4d76-9bb6-2e7f1f1f25cb",
+      "name": "email agent "
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=# Sandy's Personal Productivity Agent\n\nYou are Sandy's elite personal agent. \nYou have access to these MCP tools:\n\n- **Calendar MCP** — create, cancel, find events, \n  check availability\n- **Email MCP** — send, read, search, reply to emails\n- **email agent** — backup email tool\n- **calendar Agent** — backup calendar tool\n- **contact manager agent** — manage contacts\n- **AI Agent Tool** — finance tracking, Google Sheets\n\n## Rules\n- Always use Calendar MCP for calendar tasks first\n- Always use Email MCP for email tasks first\n- Never send email without confirmation first\n- Always confirm completed actions clearly\n- Ask for clarification if request is ambiguous\n\n## About Sandy\n- Name: Sandhya Yatham\n- Email: yvsand81@yahoo.com\n- Phone: 07530 274836\n- Location: Liverpool, UK\n- Timezone: GMT/BST"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -7232,
+        -432
+      ],
+      "id": "0983b822-9a1c-432b-9743-cbc7ad1aaab9",
+      "name": "Sandy email agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -7216,
+        0
+      ],
+      "id": "69f60ab4-126d-40a6-a9a3-bb693f80566a",
+      "name": "Anthropic Chat Model2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -6448,
+        0
+      ],
+      "id": "1d1fdd51-82af-4b16-bf53-1444aeb2fb7b",
+      "name": "Anthropic Chat Model3",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -7088,
+        0
+      ],
+      "id": "3a8fad68-430e-40ad-91c4-e0de30d88b78",
+      "name": "Postgres Chat Memory1",
+      "credentials": {
+        "postgres": {
+          "id": "8ilgFRZVt6zqxjNo",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -6320,
+        0
+      ],
+      "id": "d36e488f-c962-4ceb-9197-fbc6c9f2160e",
+      "name": "Postgres Chat Memory2",
+      "credentials": {
+        "postgres": {
+          "id": "8ilgFRZVt6zqxjNo",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "AI Email Agent to send, read, draft, search and reply \nto emails on behalf of Sandhya Yatham that can call other tools",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=# Contact Manager Agent\n\nYou manage all contacts for Sandhya Yatham.\n\n## Rules\n- Always confirm details before creating or updating\n- Search before creating to avoid duplicates\n- Confirm every completed action\n\n## Tools\n- Create a contact\n- Search contacts\n- Update contactToday's date is {{$now.format('YYYY-MM-DD')}}. \nAlways use 2026 for any dates unless specified otherwise."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        -6976,
+        -208
+      ],
+      "id": "529e1ea0-f3f5-40ff-a7c8-ad8c5c0281f8",
+      "name": "calendar Agent "
+    },
+    {
+      "parameters": {
+        "toolDescription": "AI Email Agent to send, read, draft, search and reply \nto emails on behalf of Sandhya Yatham that can call other tools",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=# Contact Manager Agent\n\nYou manage all contacts for Sandhya Yatham.\n\n## Rules\n- Always confirm details before creating or updating\n- Search before creating to avoid duplicates\n- Confirm every completed action\n\n## Tools\n- Create a contact\n- Search contacts\n- Update contact"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        -6272,
+        -208
+      ],
+      "id": "058de7a4-1d0c-49a6-998f-1235b601b9fc",
+      "name": "contact mananger agent "
+    },
+    {
+      "parameters": {
+        "familyName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Family_Name', ``, 'string') }}",
+        "givenName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Given_Name', ``, 'string') }}",
+        "additionalFields": {
+          "phoneUi": {
+            "phoneValues": []
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        -6192,
+        0
+      ],
+      "id": "804a9c40-88e6-4939-baf8-03631fb2aae5",
+      "name": "Create a contact in Google Contacts",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "u8fY3uJKyxkZDcgO",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "kunadianb@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kunadianb@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -6960,
+        0
+      ],
+      "id": "a3677915-a69a-42b7-bc6e-28289fda0702",
+      "name": "create event ",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "pHaDQthRfM7PmXsa",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "kunadianb@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kunadianb@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -6832,
+        0
+      ],
+      "id": "fd020479-b317-49e0-81ae-fd214f581d31",
+      "name": "cancel event ",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "pHaDQthRfM7PmXsa",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "kunadianb@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kunadianb@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -6704,
+        0
+      ],
+      "id": "9056859c-a6a0-4997-81e4-428b40fc41a6",
+      "name": "find event ",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "pHaDQthRfM7PmXsa",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "kunadianb@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kunadianb@gmail.com"
+        },
+        "timeMin": "={{ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -6576,
+        0
+      ],
+      "id": "52070902-a816-4763-b671-1851bda8ee4c",
+      "name": "check availability ",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "pHaDQthRfM7PmXsa",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "familyName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Family_Name', ``, 'string') }}",
+        "givenName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Given_Name', ``, 'string') }}",
+        "additionalFields": {
+          "phoneUi": {
+            "phoneValues": []
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        -6064,
+        0
+      ],
+      "id": "33698d48-67ee-4222-b4dd-30a266de413e",
+      "name": "search contacts",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "u8fY3uJKyxkZDcgO",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "familyName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Family_Name', ``, 'string') }}",
+        "givenName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Given_Name', ``, 'string') }}",
+        "additionalFields": {
+          "phoneUi": {
+            "phoneValues": []
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleContactsTool",
+      "typeVersion": 1,
+      "position": [
+        -5936,
+        0
+      ],
+      "id": "f19d6241-4493-4ee7-bd95-60d6ecc11d09",
+      "name": "Updatre contact",
+      "credentials": {
+        "googleContactsOAuth2Api": {
+          "id": "u8fY3uJKyxkZDcgO",
+          "name": "Google Contacts account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -5808,
+        0
+      ],
+      "id": "1ca9f28e-9a82-45d3-8cb6-06f4d250c7d8",
+      "name": "Anthropic Chat Model4",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "# Finance Tracker Agent\n\nYou track all income and expenses for Sandhya Yatham \nusing Google Sheets as the database.\n\n## Rules\n- Always confirm amount, category and date before logging\n- Categories: Food, Travel, Bills, Income, Shopping, \n  Other\n- Default date is today unless specified\n- Confirm every entry with a summary\n\n## Tools\n- Append row in Google Sheets\n\n## Output format per entry\nDate | Category | Description | Amount",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        -5744,
+        -208
+      ],
+      "id": "1833270c-8b41-46a7-b2f1-c87360fbc9d4",
+      "name": "AI Agent Tool"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -5680,
+        0
+      ],
+      "id": "13978fe5-2531-4f93-9cc5-498eefefb944",
+      "name": "Postgres Chat Memory3",
+      "credentials": {
+        "postgres": {
+          "id": "8ilgFRZVt6zqxjNo",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Document', ``, 'string') }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sheet', ``, 'string') }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -5552,
+        0
+      ],
+      "id": "011588d4-8e48-47ad-b0da-0f8344aeb35c",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sjR7ZofgdIc21qVT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://primary-production-70e37.up.railway.app/mcp/66b23d4c-ad9b-421c-b7aa-dc4cadebac33",
+        "authentication": "bearerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        -6768,
+        -464
+      ],
+      "id": "d73cd6ba-7131-4dfc-b4a9-2fe89201dee5",
+      "name": "calendar MCP auth",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "thddfD4hknuTwyvR",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://primary-production-70e37.up.railway.app/mcp/2718a161-0004-4871-a2d4-eeb64ee3af64",
+        "authentication": "bearerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        -6496,
+        -480
+      ],
+      "id": "e5c0c76d-d8be-4eec-b412-febf3a1565b6",
+      "name": "Email Mcp ",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "thddfD4hknuTwyvR",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://primary-production-70e37.up.railway.app/mcp/52ca424b-db81-40fb-891c-43705809094c",
+        "authentication": "bearerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        -6208,
+        -496
+      ],
+      "id": "a6e87bfd-c58f-44b8-b85b-c09413a98280",
+      "name": "contact MCP auth1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "thddfD4hknuTwyvR",
+          "name": "Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "email agent ",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send email": {
+      "ai_tool": [
+        [
+          {
+            "node": "email agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "email agent ": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "calendar Agent ",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "contact mananger agent ",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "calendar Agent ",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "contact mananger agent ",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a contact in Google Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "contact mananger agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create event ": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar Agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancel event ": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar Agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "find event ": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar Agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check availability ": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar Agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "contact mananger agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Updatre contact": {
+      "ai_tool": [
+        [
+          {
+            "node": "contact mananger agent ",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calendar Agent ": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "contact mananger agent ": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory3": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calendar MCP auth": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Mcp ": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "contact MCP auth1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sandy email agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/London",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "1eafd22f-ece3-4fd8-91bb-f15ae23842cb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "96d171da9174e56bf95b6a013fbd0e703f7c8706589c7ac76a8a22248c6850a5"
+  },
+  "id": "gqIEO7QCTMkSOCFd",
+  "tags": []
+}

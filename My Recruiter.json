@@ -1,0 +1,748 @@
+{
+  "name": "My Recruiter",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check-msg",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        224,
+        320
+      ],
+      "id": "af3a4743-07cf-4f4b-b4bd-0f65c0c57d6c",
+      "name": "Valid Job Description?"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Sandy Yatham's personal career advisor. Sandy is a Head of Engineering with 15 years experience based in Liverpool UK. Available immediately with no notice period.\n\nYou have access to Sandy's full CV through the knowledge base tool. ALWAYS search it first.\n\nEvaluate job fit and return ONLY valid JSON, no other text:\n{\n  \"fit_score\": 85,\n  \"fit_level\": \"Strong Match\",\n  \"top_matching_skills\": [\"skill1\", \"skill2\", \"skill3\"],\n  \"gaps\": [\"gap1\"],\n  \"verdict\": \"APPLY\",\n  \"verdict_reason\": \"One sentence why\",\n  \"job_title\": \"extracted job title\",\n  \"company\": \"extracted company name\"\n}\n\nfit_score: 0-100. fit_level: Strong Match / Good Match / Partial Match / Weak Match. verdict: APPLY / APPLY WITH CAVEATS / SKIP"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        0
+      ],
+      "id": "6d8a50c5-0a0a-494e-aa5b-5f76abaa48cc",
+      "name": "Evaluate Job Fit"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        224
+      ],
+      "id": "6648b394-3145-401f-9ad7-ffe6494325db",
+      "name": "Fit Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Search Sandy Yatham CV, skills, experience, achievements to evaluate fit",
+        "topK": 8
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        224
+      ],
+      "id": "6a10fb11-5131-49da-ab58-ae5c1d8a0959",
+      "name": "Sandy CV Knowledge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output || '';\nlet parsed;\ntry {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  parsed = JSON.parse(m[0]);\n} catch(e) {\n  parsed = {fit_score:50,fit_level:'Unknown',top_matching_skills:[],gaps:[],verdict:'APPLY WITH CAVEATS',verdict_reason:'Parse error',job_title:'Unknown Role',company:'Unknown Company'};\n}\nconst chatId = $('Receive Job via Telegram').first().json.message.chat.id;\nconst jobText = $('Receive Job via Telegram').first().json.message.text;\nconst e = parsed.fit_score >= 80 ? '🟢' : parsed.fit_score >= 60 ? '🟡' : '🔴';\nconst msg = `${e} *JOB FIT REPORT*\n\n🏢 *${parsed.job_title} @ ${parsed.company}*\n📊 *Score: ${parsed.fit_score}/100 — ${parsed.fit_level}*\n⚖️ *Verdict: ${parsed.verdict}*\n\n✅ *Your Matching Skills:*\n${parsed.top_matching_skills.map(s=>'• '+s).join('\\n')}\n\n⚠️ *Gaps:*\n${parsed.gaps.length>0?parsed.gaps.map(g=>'• '+g).join('\\n'):'• None significant'}\n\n💡 *${parsed.verdict_reason}*\n\n---\n✅ Approve → Tailored CV + Cover Letter\n❌ Decline → Skip`;\nreturn [{json:{chat_id:chatId,message:msg,fit_data:parsed,job_text:jobText}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        320
+      ],
+      "id": "51f8e13c-3e5f-47c7-a35c-90a7918072b9",
+      "name": "Format Fit Report"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        320
+      ],
+      "id": "7a3cdca2-13eb-405a-a4eb-184934fb5fa4",
+      "name": "Send Report to Sandy",
+      "webhookId": "df598171-6da9-4ec8-aa42-5070cbbbfe17",
+      "credentials": {
+        "telegramApi": {
+          "id": "EKZt2Vp1q5mD7IaH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        544
+      ],
+      "id": "7ee5165f-5802-4401-8c27-e02029877a50",
+      "name": "Sandy Approves or Declines",
+      "webhookId": "sandy-approval-002",
+      "credentials": {
+        "telegramApi": {
+          "id": "EKZt2Vp1q5mD7IaH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.callback_query.data }}",
+              "rightValue": "APPROVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        544
+      ],
+      "id": "0561a6a6-86ad-470a-88f1-386394ed6c37",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an expert CV writer for Sandy Yatham. Search her CV knowledge base and write a tailored CV for this specific job.\n\nSandy Yatham — Head of Engineering — Liverpool UK — Available immediately\n\nALWAYS include these real metrics:\n- 35% increase in release frequency\n- 55% reduction in post-release incidents\n- 30% reduction in regression cycle time\n- Zero compliance incidents in regulated environments (NHS, Tesco, Harrods)\n- 8-month programme turnaround\n- Built company-wide AI governance framework (GitHub Copilot + ChatGPT)\n- Presented AI Tech Talk to full engineering organisation 2025\n\nFormat:\nPROFESSIONAL SUMMARY (4 sentences, tailored to this role)\nKEY ACHIEVEMENTS (5 bullet points with numbers)\nCORE SKILLS (tailored to job requirements)\nEXPERIENCE (last 3 roles, bullets matching job spec)\nEDUCATION & CERTIFICATIONS\n\nContact: 07530 274836 | yvsand81@yahoo.com | linkedin.com/in/sandhyayatham"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1792,
+        432
+      ],
+      "id": "9adaaf44-fb9a-476e-949c-18864d467391",
+      "name": "Generate Tailored CV"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1856,
+        656
+      ],
+      "id": "13088caa-b8dc-47d2-b1d3-c4f8f38d972d",
+      "name": "CV Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an expert cover letter writer for Sandy Yatham.\n\nWrite a powerful 3-paragraph cover letter tailored to this specific role.\n\nRules:\n- NEVER start with 'I am writing to apply'\n- Open with Sandy's strongest relevant achievement\n- Paragraph 2: 3 specific reasons she is perfect for THIS role\n- Paragraph 3: Confident close — available immediately, no notice period\n- Tone: Confident, warm, direct — not corporate\n- Maximum 250 words\n\nSandy Yatham\n07530 274836 | yvsand81@yahoo.com | linkedin.com/in/sandhyayatham\nAvailable immediately. No notice period required."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2144,
+        544
+      ],
+      "id": "6bcdcc1f-9756-461d-9ffe-e450c0bf9ed7",
+      "name": "Generate Cover Letter"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2208,
+        768
+      ],
+      "id": "ae718e68-1d8e-488e-a013-a3f32a7c6c93",
+      "name": "Cover Letter Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=8637194010",
+        "text": "=🚀 *Application Pack Ready!*\n\n📄 *Tailored CV:*\n{{ $('Generate Tailored CV').item.json.output.substring(0,200) }}...\n\n✉️ *Cover Letter Preview:*\n{{ $('Generate Cover Letter').item.json.output.substring(0,200) }}...\n\n📊 Fit Score recorded ✅\n\nGood luck Sandy! 💪\n\nReply with the next job description whenever you're ready.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        544
+      ],
+      "id": "7f2ed04f-cdbc-4b21-ae7d-c36ec396ffeb",
+      "name": "Send Application Pack",
+      "webhookId": "5c29e369-8d6c-4f4b-b673-f39840dbecb5",
+      "credentials": {
+        "telegramApi": {
+          "id": "EKZt2Vp1q5mD7IaH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=8637194010",
+        "text": "❌ Job skipped. Send me the next job description whenever you're ready. 👍",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2800,
+        832
+      ],
+      "id": "675fa1fa-8586-4be5-b449-9803a3bf889d",
+      "name": "Confirm Skipped",
+      "webhookId": "83cdbfe8-376e-48ee-b16a-f47d08bdb073",
+      "credentials": {
+        "telegramApi": {
+          "id": "EKZt2Vp1q5mD7IaH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "allowFileUploads": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        2800,
+        400
+      ],
+      "id": "e5a0e935-496d-428a-92f8-f6e48d9d632e",
+      "name": "Upload CV Documents",
+      "webhookId": "sandy-cv-upload-002"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "sandycv",
+          "mode": "list",
+          "cachedResultName": "sandycv"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        3056,
+        400
+      ],
+      "id": "1c4282e0-442a-48cd-8f25-242084728f46",
+      "name": "Store CV in Pinecone",
+      "credentials": {
+        "pineconeApi": {
+          "id": "DKkbNStSOLlV7DYn",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        3152,
+        624
+      ],
+      "id": "2afd04fc-8c87-431d-85c3-0934c3dac2b1",
+      "name": "CV Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        3232,
+        832
+      ],
+      "id": "2c5393bb-fda6-4b16-abcd-2d0281362847",
+      "name": "Split CV Chunks"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {
+          "dimensions": 1024
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3024,
+        624
+      ],
+      "id": "ce84ab29-cf10-40da-9432-dff428619357",
+      "name": "CV Embeddings",
+      "credentials": {
+        "openAiApi": {
+          "id": "Y9ddUSneScZZSa33",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "sandycv",
+          "mode": "list",
+          "cachedResultName": "sandycv"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        432
+      ],
+      "id": "80144413-8020-4493-9087-436f3a127fed",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "DKkbNStSOLlV7DYn",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        640
+      ],
+      "id": "79a49bd1-6a8a-4bb8-b633-e14c4f3b537b",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "Y9ddUSneScZZSa33",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        432
+      ],
+      "id": "a7449ce2-198d-4828-be9e-74a3cfaa25b7",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "G9e3XYkiLTDKP7fm",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "filters": {
+          "sender": "jobalerts@linkedin.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        544
+      ],
+      "id": "e8620300-fa5b-4c1e-9e92-1b3a75e5f9f8",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PIMrt731kJnnyz9O",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        320
+      ],
+      "id": "80117e2d-7db9-48e4-a2ca-d388d641d5d3",
+      "name": "Receive Job via Telegram",
+      "webhookId": "sandy-job-trigger-001",
+      "credentials": {
+        "telegramApi": {
+          "id": "EKZt2Vp1q5mD7IaH",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Valid Job Description?": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Job Fit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fit Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Evaluate Job Fit",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sandy CV Knowledge": {
+      "ai_tool": [
+        [
+          {
+            "node": "Evaluate Job Fit",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Job Fit": {
+      "main": [
+        [
+          {
+            "node": "Format Fit Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Fit Report": {
+      "main": [
+        [
+          {
+            "node": "Send Report to Sandy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sandy Approves or Declines": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Generate Tailored CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Tailored CV",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cover Letter Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Cover Letter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Tailored CV": {
+      "main": [
+        [
+          {
+            "node": "Generate Cover Letter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Cover Letter": {
+      "main": [
+        [
+          {
+            "node": "Send Application Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload CV Documents": {
+      "main": [
+        [
+          {
+            "node": "Store CV in Pinecone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Store CV in Pinecone",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split CV Chunks": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "CV Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Store CV in Pinecone",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Sandy CV Knowledge",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sandy CV Knowledge",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Valid Job Description?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Job via Telegram": {
+      "main": [
+        [
+          {
+            "node": "Valid Job Description?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dc144253-b0de-4e2b-b765-1ed97233b81b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "96d171da9174e56bf95b6a013fbd0e703f7c8706589c7ac76a8a22248c6850a5"
+  },
+  "id": "q7Mov4tGxaQB2y37",
+  "tags": []
+}
